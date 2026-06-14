@@ -2,7 +2,7 @@ const CACHE_NAME = 'trading-journal-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.webmanifest',
   './icon.svg',
   './styles.css',
   './js/db.js',
