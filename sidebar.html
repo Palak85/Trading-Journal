@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trading Journal Assistant</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Custom Styles (shares variables with index.html) -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Tailwind CSS Local -->
+  <script src="js/tailwind.js"></script>
+  
+  <!-- Tailwind Configurations -->
+  <script src="js/tailwind-config.js"></script>
+  <style>
+    /* Ensure body expands properly in iframe without floating transitions */
+    body {
+      background-color: rgb(9, 13, 22);
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-brand-500/30 selection:text-brand-300 overflow-hidden">
+
+  <!-- main layout container -->
+  <div class="w-full h-screen flex flex-col bg-slate-950">
+    
+    <!-- Sidebar Header -->
+    <div class="h-16 px-5 border-b border-slate-900 flex items-center justify-between bg-slate-950">
+      <div class="flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>
+        <h2 id="sidebarTitle" class="text-xs font-bold text-slate-100 uppercase tracking-wider">Trading Assistant</h2>
+      </div>
+      
+      <!-- Top Actions -->
+      <div class="flex items-center space-x-2">
+        <button id="btnGoToDashboard" class="px-2.5 py-1.5 bg-brand-500/20 hover:bg-brand-500/30 border border-brand-500/30 text-brand-300 rounded-lg font-bold text-[11px] transition-all flex items-center space-x-1" title="Open Full Dashboard in new tab">
+          <span>Go to Dashboard ↗</span>
+        </button>
+        <button id="btnMinimizeSidebar" class="p-1.5 text-slate-400 hover:text-slate-100 hover:bg-slate-900 rounded-lg transition-colors" title="Close Sidebar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar Draft Status & Navigation -->
+    <div class="px-5 py-2.5 bg-slate-900/40 border-b border-slate-900/60 flex items-center justify-between text-xs">
+      <span id="labelDraftStatus" class="text-slate-400 font-medium">Auto-save draft active</span>
+      <div class="flex space-x-1" id="sidebarTabs">
+        <button id="btnSideTabInfo" class="px-2.5 py-1 rounded bg-brand-500/20 text-brand-300 font-semibold transition-all">Info</button>
+        <button id="btnSideTabRules" class="px-2.5 py-1 rounded text-slate-400 font-semibold transition-all">Rules</button>
+        <button id="btnSideTabNotes" class="px-2.5 py-1 rounded text-slate-400 font-semibold transition-all">Notes</button>
+      </div>
+    </div>
+
+    <!-- Form Body (Scrollable container) -->
+    <form id="formTrade" class="flex-grow overflow-y-auto px-5 py-4 space-y-5">
+      <input type="hidden" id="formTradeId">
+
+      <!-- ================= SECTION 1: METRICS INFO ================= -->
+      <div id="sideContentInfo" class="space-y-4">
+        
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Trade Date -->
+          <div>
+            <label for="tradeDate" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Trade Date</label>
+            <input type="date" id="tradeDate" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+          </div>
+
+          <!-- Market -->
+          <div>
+            <label for="tradeMarket" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Market Type</label>
+            <select id="tradeMarket" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-300 focus:outline-none focus:border-brand-500 transition-colors">
+              <option value="NIFTY">NIFTY</option>
+              <option value="BANKNIFTY">BANKNIFTY</option>
+              <option value="STOCK">STOCK</option>
+              <option value="CRYPTO">CRYPTO</option>
+              <option value="FOREX">FOREX</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Symbol -->
+          <div>
+            <label for="tradeSymbol" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Symbol / Ticker</label>
+            <input type="text" id="tradeSymbol" required placeholder="e.g. AAPL, BTC" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors placeholder:text-slate-600">
+          </div>
+
+          <!-- Trade Type (Buy/Sell Toggle) -->
+          <div>
+            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Trade Type</label>
+            <div class="grid grid-cols-2 bg-slate-900 border border-slate-800 rounded-xl p-0.5">
+              <button type="button" id="btnTypeBuy" class="py-1.5 rounded-lg text-sm font-semibold text-white bg-emerald-500 transition-all">Buy</button>
+              <button type="button" id="btnTypeSell" class="py-1.5 rounded-lg text-sm font-semibold text-slate-400 transition-all">Sell</button>
+            </div>
+            <input type="hidden" id="tradeType" value="BUY">
+          </div>
+        </div>
+
+        <!-- Trade Status -->
+        <div class="grid grid-cols-2 gap-3 border-t border-slate-900/60 pt-3">
+          <div>
+            <label for="tradeStatus" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Trade Status</label>
+            <select id="tradeStatus" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-300 focus:outline-none focus:border-brand-500 transition-colors">
+              <option value="Closed">Closed (Completed)</option>
+              <option value="Open">Open (Active)</option>
+            </select>
+          </div>
+          <div></div>
+        </div>
+
+        <!-- Prices and Stops -->
+        <div class="grid grid-cols-2 gap-3 border-t border-slate-900/60 pt-3">
+          <div>
+            <label for="tradeEntry" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Entry Price</label>
+            <input type="number" step="any" min="0" required id="tradeEntry" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+          </div>
+          <div>
+            <label for="tradeExit" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Exit Price</label>
+            <input type="number" step="any" min="0" required id="tradeExit" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="tradeSL" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Stop Loss</label>
+            <input type="number" step="any" min="0" required id="tradeSL" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+          </div>
+          <div>
+            <label for="tradeTarget" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Target Price</label>
+            <input type="number" step="any" min="0" required id="tradeTarget" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 border-t border-slate-900/60 pt-3">
+          <div>
+            <label for="tradeQty" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Quantity</label>
+            <input type="number" step="any" min="0" required id="tradeQty" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+          </div>
+          <div>
+            <label for="tradeRR" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Risk-Reward Ratio</label>
+            <div class="relative">
+              <input type="number" step="any" id="tradeRR" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+              <button type="button" id="btnAutoCalcRR" class="absolute right-2 top-2 px-2 py-0.5 bg-slate-800 text-[10px] rounded hover:bg-slate-700 text-slate-300 font-semibold" title="Auto calculate R:R from Entry/SL/Target">Calc</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outcome and P&L -->
+        <div class="grid grid-cols-2 gap-3 border-t border-slate-900/60 pt-3">
+          <div>
+            <label for="tradeOutcome" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Trade Outcome</label>
+            <select id="tradeOutcome" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-300 focus:outline-none focus:border-brand-500 transition-colors">
+              <option value="Win">Win</option>
+              <option value="Loss">Loss</option>
+              <option value="Breakeven">Breakeven</option>
+              <option value="Pending">Pending (Active)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tradePL" class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Profit / Loss ($)</label>
+            <div class="relative">
+              <input type="number" step="any" id="tradePL" required class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors">
+              <button type="button" id="btnAutoCalcPL" class="absolute right-2 top-2 px-2 py-0.5 bg-slate-800 text-[10px] rounded hover:bg-slate-700 text-slate-300 font-semibold" title="Auto calculate P&L from Entry/Exit/Qty">Calc</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= SECTION 2: RULES CHECKLIST & SCREENSHOT ================= -->
+      <div id="sideContentRules" class="hidden space-y-4">
+        
+        <!-- Pre-trade checklist -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-900 pb-1.5">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pre-Trade Checklist</span>
+            <div class="flex items-center space-x-2">
+              <select id="selectChecklistCategory" class="bg-slate-950/80 border border-slate-800 rounded px-2 py-0.5 text-[10px] font-semibold text-slate-400 focus:outline-none focus:border-brand-500 cursor-pointer transition-colors">
+                <option value="General">General</option>
+                <option value="IFVG Reversal">IFVG Reversal</option>
+              </select>
+              <button type="button" id="btnEditChecklistTemplate" class="text-[10px] text-brand-400 hover:text-brand-300 font-bold transition-all">Configure</button>
+            </div>
+          </div>
+          <div id="sidebarChecklistContainer" class="space-y-2.5 max-h-[160px] overflow-y-auto pr-1">
+            <!-- Dynamic checklist list items with check boxes -->
+          </div>
+        </div>
+
+        <!-- Custom Checklist Config (Hidden by default) -->
+        <div id="checklistConfigContainer" class="hidden bg-slate-900/60 rounded-xl p-3 border border-slate-800/80 space-y-2">
+          <span class="text-[10px] font-bold text-slate-300 uppercase block">Checklist Editor</span>
+          <div id="checklistTemplateEditorItems" class="space-y-1 max-h-[120px] overflow-y-auto"></div>
+          <div class="flex space-x-1.5 pt-1.5 border-t border-slate-800">
+            <input type="text" id="inputNewTemplateItem" placeholder="New requirement..." class="flex-grow bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none">
+            <button type="button" id="btnAddTemplateItem" class="px-2 py-1 bg-brand-500 text-[11px] font-bold text-white rounded-lg">Add</button>
+          </div>
+        </div>
+
+        <!-- Screenshot Upload -->
+        <div class="space-y-2.5 border-t border-slate-900/60 pt-3">
+          <span class="text-[11px] font-bold text-slate-400 uppercase block">Trade Screenshot</span>
+          
+          <div id="dragDropZone" class="border-2 border-dashed border-slate-800 hover:border-brand-500 rounded-xl p-5 text-center cursor-pointer transition-all bg-slate-900/40 relative">
+            <input type="file" id="inputScreenshot" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+            <div class="space-y-2">
+              <svg class="w-8 h-8 mx-auto text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <div class="text-xs text-slate-400 font-semibold">Click to upload, drag image here, or paste (Ctrl+V)</div>
+              <div class="text-[10px] text-slate-500">Supports webcam & camera triggers</div>
+            </div>
+          </div>
+
+          <!-- Camera specific capture button -->
+          <div class="flex justify-center">
+            <label for="inputCameraCapture" class="cursor-pointer px-3 py-1.5 bg-slate-900 border border-slate-800 hover:border-brand-500/30 rounded-lg text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Take Mobile Camera Photo</span>
+            </label>
+            <input type="file" id="inputCameraCapture" accept="image/*" capture="environment" class="hidden">
+          </div>
+
+          <!-- Image Preview Area -->
+          <div id="imagePreviewContainer" class="hidden relative border border-slate-800 rounded-xl overflow-hidden bg-slate-900 max-h-[160px] flex items-center justify-center">
+            <img id="imgUploadPreview" src="" alt="Upload Preview" class="max-w-full max-h-[150px] object-contain">
+            <button type="button" id="btnClearImagePreview" class="absolute top-2 right-2 p-1.5 bg-slate-950/80 hover:bg-rose-500 hover:text-white rounded-lg text-slate-400 transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ================= SECTION 3: NOTES & PSYCHOLOGY ================= -->
+      <div id="sideContentNotes" class="hidden space-y-4">
+        
+        <!-- Notes Section -->
+        <div class="space-y-1.5">
+          <label for="tradeNotes" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Notes & Reflections</label>
+          <textarea id="tradeNotes" rows="5" placeholder="Document trade reasonings, market structure indicators, psychology metrics, mistakes, and lessons learned..." class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-brand-500 transition-colors"></textarea>
+        </div>
+
+        <!-- Psychology Tracker -->
+        <div class="space-y-2 border-t border-slate-900/60 pt-3">
+          <span class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Psychological Mindset</span>
+          <div class="grid grid-cols-3 gap-2" id="psychologyButtonContainer">
+            <button type="button" data-psy="Confident" class="psy-btn py-1.5 rounded-lg border border-slate-800 text-xs font-semibold hover:border-brand-500 bg-slate-900 text-slate-300 transition-colors">Confident</button>
+            <button type="button" data-psy="Fearful" class="psy-btn py-1.5 rounded-lg border border-slate-800 text-xs font-semibold hover:border-brand-500 bg-slate-900 text-slate-300 transition-colors">Fearful</button>
+            <button type="button" data-psy="FOMO" class="psy-btn py-1.5 rounded-lg border border-slate-800 text-xs font-semibold hover:border-brand-500 bg-slate-900 text-slate-300 transition-colors">FOMO</button>
+            <button type="button" data-psy="Revenge Trading" class="psy-btn py-1.5 rounded-lg border border-slate-800 text-xs font-semibold hover:border-brand-500 bg-slate-900 text-slate-300 transition-colors">Revenge</button>
+            <button type="button" data-psy="Neutral" class="psy-btn py-1.5 rounded-lg border border-slate-800 text-xs font-semibold hover:border-brand-500 bg-slate-900 text-slate-300 transition-colors">Neutral</button>
+          </div>
+          <input type="hidden" id="tradePsychology" value="Neutral">
+        </div>
+
+        <!-- Mistakes Tracker -->
+        <div class="space-y-2 border-t border-slate-900/60 pt-3">
+          <span class="text-[11px] font-bold text-slate-400 uppercase block mb-1.5">Identified Mistakes</span>
+          <div id="tradeMistakesSelectorContainer" class="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto pr-1">
+            <!-- Dynamic Mistakes Checkboxes -->
+          </div>
+        </div>
+
+      </div>
+
+    </form>
+
+    <!-- Sidebar Action Buttons -->
+    <div class="p-5 border-t border-slate-900 bg-slate-950 flex space-x-3">
+      <button type="button" id="btnCancelTrade" class="flex-1 py-2.5 bg-slate-900 border border-slate-800 text-xs font-bold rounded-xl text-slate-400 hover:text-slate-200 transition-colors">Cancel</button>
+      <button type="button" id="btnSaveTrade" class="flex-1 py-2.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-xs font-bold rounded-xl text-white shadow-lg shadow-brand-500/10 hover:shadow-brand-500/25 transition-all">Save Trade</button>
+    </div>
+
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CENTER ==================== -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[70] space-y-2 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="js/db.js" defer></script>
+  <script src="js/sidebar-app.js" defer></script>
+</body>
+</html>

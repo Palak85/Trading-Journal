@@ -1,0 +1,73 @@
+# Trading Journal PWA Walkthrough
+
+We have successfully built a modern, responsive, client-side **Trading Journal PWA** using HTML, Tailwind CSS, and Vanilla JavaScript, with IndexedDB local persistence.
+
+---
+
+## 🚀 Key Features Implemented
+
+1.  **Floating Chatbot-Style Launcher & Slide-In Sidebar**:
+    *   A glowing, fixed bottom-right circular button toggles a slide-in trading assistant sidebar.
+    *   Includes forms for trading metrics, a configurable checklist, base64 screenshot uploads (supporting drag-and-drop, clipboard paste, and mobile camera capture), outcome toggles, and mindset selectors.
+    *   Real-time math calculations auto-compute Risk-Reward (R:R) ratios and Profit/Loss (P&L) based on Long/Short settings.
+2.  **Visual Analytics Dashboard (Chart.js)**:
+    *   Displays responsive cards with key statistics (Total Return, Win Rate %, Average R:R, Peak P&L metrics).
+    *   Integrates four dynamic charts: Equity Curve, Monthly Net P&L performance, Win/Loss outcome distribution, and Mistakes Net P&L impact.
+3.  **Journal History & Search/Filters**:
+    *   Displays logged trades as modern cards showing type, quantity, pricing, outcome badge, and screenshot thumbnail.
+    *   Includes filters for date ranges, market categories, buy/sell type, win/loss outcome, and keyword searches.
+    *   Includes a double-column details drawer to view checklists, inspect attachments, or duplicate/delete logs.
+4.  **Advanced Trading Checklists & Reviews**:
+    *   Logs daily trading rules checked off by date.
+    *   Includes weekly and monthly journal reviews that compile trading statistics for the selected timeframe.
+    *   Includes a mistakes manager allowing users to add/delete custom mistake tags.
+5.  **PWA Caching & Installer**:
+    *   Configure `manifest.json` launcher and Service Worker `sw.js` to enable installability and offline support.
+6.  **Data Management**:
+    *   Exports all database transactions to structured JSON backups or CSV files.
+    *   Restores databases from JSON backups.
+
+---
+
+## 📂 Project Structure
+
+All files have been generated in the workspace:
+*   [index.html](file:///Users/palaksingh/Desktop/Journal/index.html) — Core layout structure, navigation controls, metrics display, templates, and script references.
+*   [manifest.json](file:///Users/palaksingh/Desktop/Journal/manifest.json) — PWA installation specifications.
+*   [sw.js](file:///Users/palaksingh/Desktop/Journal/sw.js) — Service worker resource caching rules.
+*   [styles.css](file:///Users/palaksingh/Desktop/Journal/styles.css) — Custom glassmorphism variables, dark scrollbars, and sidebar slide transitions.
+*   [icon.svg](file:///Users/palaksingh/Desktop/Journal/icon.svg) — Vector logo for PWA launch icon.
+*   [js/db.js](file:///Users/palaksingh/Desktop/Journal/js/db.js) — IndexedDB promise wrapper for transaction scopes.
+*   [js/charts.js](file:///Users/palaksingh/Desktop/Journal/js/charts.js) — Chart.js instance setups.
+*   [js/app.js](file:///Users/palaksingh/Desktop/Journal/js/app.js) — Master app state sync, input event routes, calculations, and local mock-data seeder.
+
+---
+
+## 📸 Verification Screenshots
+
+Below are screenshots captured during testing using the browser subagent:
+
+### 1. Main Dashboard & Equity Curve
+![Main Dashboard showing P&L stats and Equity Curve](/Users/palaksingh/.gemini/antigravity/brain/3da444ad-803a-43ce-9131-b20e72b1e7d5/dashboard.png)
+
+### 2. Journal History Cards
+![Journal History showing filters and trade cards list](/Users/palaksingh/.gemini/antigravity/brain/3da444ad-803a-43ce-9131-b20e72b1e7d5/history.png)
+
+### 3. Trade Detail Inspector
+![Trade Detail Modal showing statistics and checklist](/Users/palaksingh/.gemini/antigravity/brain/3da444ad-803a-43ce-9131-b20e72b1e7d5/detail.png)
+
+---
+
+## 🛠️ How to Run Locally
+
+1.  Open the workspace directory:
+    ```bash
+    cd /Users/palaksingh/Desktop/Journal
+    ```
+2.  Start a local HTTP server (such as Python's built-in module):
+    ```bash
+    python3 -m http.server 8000
+    ```
+3.  Open [http://localhost:8000/](http://localhost:8000/) in your web browser.
+4.  The application will automatically populate with mock trade data on first load.
+5.  To install the application as a standalone desktop or mobile application, click the **"Install App"** button in the header.

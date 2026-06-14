@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+.tempmediaStorage/
+browser/
+*.webp
+*.png
+*.jpg

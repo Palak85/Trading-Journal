@@ -1,0 +1,10 @@
+# Trading Journal PWA Checklist
+
+- [x] Create directory structure and PWA assets (`manifest.json`, `sw.js`, icons)
+- [x] Implement IndexedDB storage layers (`js/db.js`)
+- [x] Implement analytics and Chart.js configuration (`js/charts.js`)
+- [x] Implement custom styles and Tailwind transitions (`styles.css`)
+- [x] Write the main application structure and design templates (`index.html`)
+- [x] Build core app state management, event routing, and PWA capabilities (`js/app.js`)
+- [x] Implement mock data seed helper for high-fidelity evaluation
+- [x] Verify functionality (IndexedDB CRUD, charts, PWA, CSV/JSON backups, and mobile layouts)

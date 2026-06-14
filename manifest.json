@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Antigravity Trading Journal Assistant",
+  "version": "1.0.0",
+  "description": "Floating trading journal assistant to log trades directly from any platform, with a full statistics dashboard.",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sidebar.html",
+        "styles.css",
+        "icon.svg",
+        "js/db.js",
+        "js/sidebar-app.js",
+        "js/tailwind.js",
+        "js/chart.js",
+        "js/tailwind-config.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_icon": {
+      "128": "icon.svg"
+    },
+    "default_title": "Open Trading Journal Dashboard"
+  },
+  "icons": {
+    "128": "icon.svg"
+  }
+}
